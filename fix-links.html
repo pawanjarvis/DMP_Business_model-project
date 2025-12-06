@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fix Links</title>
+    <script>
+    function fixAllLinks() {
+        // List of all HTML files
+        const files = [
+            'index.html', 'about.html', 'contact.html', 
+            'login.html', 'policy.html', 'terms.html', 'thank-you.html'
+        ];
+        
+        let results = '';
+        
+        files.forEach(file => {
+            try {
+                // Read file content
+                const xhr = new XMLHttpRequest();
+                xhr.open('GET', file, false);
+                xhr.send();
+                
+                if (xhr.status === 200) {
+                    let content = xhr.responseText;
+                    const originalContent = content;
+                    
+                    // Replace all register.html with registration.html
+                    content = content.replace(/register\.html/g, 'registration.html');
+                    content = content.replace(/register\.php/g, 'registration.php');
+                    
+                    if (content !== originalContent) {
+                        // Create download link
+                        const blob = new Blob([content], {type: 'text/html'});
+                        const url = URL.createObjectURL(blob);
+                        
+                        results += `<p>✅ Fixed: ${file} - <a href="${url}" download="${file}">Download Fixed File</a></p>`;
+                    } else {
+                        results += `<p>✓ No changes needed: ${file}</p>`;
+                    }
+                }
+            } catch (error) {
+                results += `<p>❌ Error reading: ${file} - ${error}</p>`;
+            }
+        });
+        
+        document.getElementById('results').innerHTML = results;
+    }
+    </script>
+</head>
+<body onload="fixAllLinks()">
+    <h1>Fixing Links in All Files...</h1>
+    <div id="results"></div>
+    <p>Note: This works only if files are on a web server. For local files, manually update links.</p>
+</body>
+</html>
